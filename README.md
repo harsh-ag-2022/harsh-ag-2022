@@ -41,68 +41,338 @@ Here are some ideas to get you started:
 - ⚡ Fun fact: ...
 -->
 <!--
-### QNX / Qualcomm Integration Automation — Agentic AI & Integration Automation
+1. Tech stack
+Layer	Technology / approach	Role
+Developer interface	VS Code extension, TypeScript	Initiates integration flows, surfaces status/conflicts, and keeps AI-assisted resolution inside the developer workflow
+Core backend	Python	Implements integration logic, orchestration, repository operations, validation, and context preparation
+API boundary	REST / FastAPI-style services	Separates the thin VS Code frontend from orchestration and integration logic
+Source control	Git + Gerrit	Patch retrieval, branch analysis, cherry-picking, conflict detection, repository state and commit analysis
+Agentic layer	GitHub Copilot Chat / LLM-assisted reasoning	Analyzes complex merge conflicts and supports code-review/reasoning tasks
+Context generation	Python-based targeted context builder	Packages defect/conflict details, affected code, commits, Git state and relevant surrounding context for AI
+Deterministic tools	Git CLI + Python services	Handles repository operations that do not require model reasoning
+Validation	Dry-run cherry-pick + Git validation + project-specific testing	Determines whether integration succeeds before AI/human escalation
+Configuration	YAML/config-driven workflow concepts	Keeps repository/project/workflow configuration outside orchestration logic
+State / persistence	Backend workflow state	Tracks integration stage, outputs, failures and next actions
 
-- **Designed the agentic AI architecture for the QNX/Qualcomm Integration Automation solution**, defining how specialized automation and AI capabilities interact across patch discovery, repository analysis, dependency analysis, integration planning, conflict detection, conflict resolution assistance, code review, validation, and reporting.
-- Developed the **orchestration architecture as the central coordination layer** between the developer\-facing VS Code interface, backend automation services, Git/Gerrit operations, integration workflows, and AI\-assisted capabilities, enabling individual components to operate as part of a controlled end\-to\-end integration process.
-- Designed the orchestration layer to **dynamically coordinate deterministic tools and AI\-driven reasoning**, using conventional automation for predictable operations such as repository preparation, branch analysis, cherry\-picking, and validation while reserving AI/agentic capabilities for context\-heavy activities such as conflict analysis, resolution recommendations, and code review.
-- Contributed to the evolution of the solution from a **linear automation pipeline toward an agentic workflow**, where integration state and tool outcomes determine the next action rather than relying exclusively on a predefined sequence of operations.
-- Architected the workflow around **specialized responsibilities and clearly defined interfaces**, allowing repository operations, dependency analysis, integration execution, conflict analysis, validation, and AI reasoning capabilities to evolve independently while being coordinated through a common orchestration layer.
-- Designed the orchestration strategy to **optimize AI usage by routing tasks according to complexity and determinism**, preventing unnecessary AI/model invocation for operations that could be reliably solved through Git, APIs, or Python logic and reserving model\-driven reasoning for scenarios where contextual understanding adds value.
-- Established a **human\-in\-the\-loop agentic workflow for merge\-conflict resolution**, where automation detects and gathers conflict context, AI assists with analysis and proposed resolutions, and the developer remains responsible for reviewing and approving consequential source\-code changes.
-- Designed the agentic workflow to provide AI with **targeted repository and integration context rather than unrestricted codebase access**, reducing unnecessary context processing and focusing reasoning on identified conflicts, affected code, relevant commits, and the specific integration problem.
-- Developed the architecture for **AI\-assisted code review following integration or conflict resolution**, enabling changes to move through additional reasoning and validation stages instead of considering a successful cherry\-pick alone as sufficient evidence of integration correctness.
-- Incorporated **confidence\-aware escalation and controlled decision points** into the proposed AI workflow, allowing uncertain or complex situations to be routed back to the developer rather than forcing autonomous modification of safety\- or integration\-critical software.
-- Worked on the **technical implementation of the orchestration and backend layers**, translating the architecture into Python\-based services responsible for coordinating Git/Gerrit operations, repository validation, patch\-porting workflows, conflict handling, execution state, and interaction with the developer\-facing tooling.
-- Defined the integration boundary between a **thin TypeScript/VS Code frontend and the Python orchestration backend**, keeping integration intelligence and workflow state in backend services while allowing developers to initiate workflows, inspect results, and interact with AI\-assisted conflict\-resolution processes directly from their development environment.
-- Implemented and validated foundational automation including **branch comparison, missing/unmatched commit identification, repository validation, dry\-run cherry\-pick execution, and conflict detection**, providing deterministic tools that the higher\-level orchestration and agentic workflows can invoke.
-- Designed the system so that **agentic capabilities augment rather than replace the existing engineering toolchain**, combining Python automation, Git/Gerrit, backend APIs, VS Code and AI\-assisted reasoning within a single integration workflow.
-- Helped establish a phased architecture in which **deterministic integration automation forms the reliable foundation and agentic AI is layered on top for higher\-complexity decision support**, reducing implementation risk and making AI adoption incremental and testable.
-- Designed the overall solution with **modularity, traceability, rollback, controlled execution, and human review** as architectural requirements, making agent/tool actions observable and keeping consequential integration decisions auditable rather than creating an opaque autonomous agent.
+The important resume/interview point is that the LLM was only one component of the system. Most of the architecture concerned deciding how the AI interacted with deterministic engineering tools.
 
-### Impact & Engineering Outcomes
+2. High-level agentic architecture
 
-- **Transformed a traditionally manual integration problem into an orchestrated automation and agentic\-AI architecture**, covering activities from patch and repository discovery through integration execution, conflict handling, AI\-assisted review, validation, and reporting.
-- Progressed the work across the **complete engineering lifecycle: understanding the existing integration process → requirements decomposition → architecture development → orchestration design → AI workflow design → backend implementation → Git workflow implementation → validation and iterative optimization**.
-- Established an architecture aimed at reducing effort in a process where **pre\-integration activities were estimated at approximately 2–4 weeks and the broader integration lifecycle at 1–3 months**, targeting repetitive discovery, preparation, analysis, and porting activities for automation while retaining human control over complex engineering decisions.
-- Reduced the amount of work requiring AI reasoning by **separating deterministic and non\-deterministic tasks at the architecture level**, creating a more efficient approach in which Git/Python automation handles predictable operations and AI resources are concentrated on activities such as conflict reasoning and contextual code analysis.
-- Reduced unnecessary model context by designing **targeted context generation around identified files, conflicts, commits, dependencies, and integration state**, rather than requiring an AI assistant to repeatedly analyze an entire repository.
-- Created a **reusable orchestration foundation** capable of supporting additional integration agents, validation steps, review mechanisms, and automation services without requiring the complete workflow to be redesigned.
-- Improved **developer control and safety of AI\-assisted software integration** by keeping merge\-conflict resolution human\-in\-the\-loop and positioning AI as an engineering assistant that analyzes and recommends rather than autonomously committing potentially unsafe changes.
-- Established a technical foundation for measuring further impact through **integration lead time, automated integration steps, conflicts automatically classified, AI escalations versus successful recommendations, model/context utilization, validation pass rate, and developer intervention per integration**.
+Conceptually, your architecture looked like:
 
+VS Code / Developer
 
+↓
 
-### Billing Automation using RTC/EWM — Additional Impact & Outcomes
+Orchestration Layer
 
-- **Converted a manual billing\-data preparation problem into a structured automation pipeline**, defining how RTC/EWM work\-item data should move from retrieval through filtering, project\-scope identification, MCR mapping, task\-level mapping, grouping, and final reporting.
-- Reduced the need for **manual collection and reconciliation of engineering work\-item information** by designing automated retrieval of relevant RTC attributes including ownership, project/team area, iteration, project scope, resolution information, parent relationships, and work\-item metadata.
-- Designed a **batch\-oriented RTC data\-processing approach** instead of repeatedly querying information on a per\-user basis, providing a more scalable foundation for processing work items across teams and billing cycles.
-- Accounted for **work\-item reassignment and organizational changes** in the data\-processing design, reducing the risk of billing information being incorrectly attributed solely on the basis of the work item's current owner.
-- Established a clear **Project Scope → MCR ID → Task ID** mapping concept for transforming engineering activity data into billing\-relevant information, creating a traceable relationship between source RTC records and downstream billing outputs.
-- Progressed the solution from requirements and feasibility analysis into a **working collaborative implementation**, with development managed through feature branches, pull requests, peer testing, fixes, and controlled merging.
-- Identified and tested **real RTC integration constraints**, including authentication, TLS/certificate handling, configuration context, custom attributes, and organization\-specific RTC schemas, moving the project beyond a conceptual prototype toward an implementation grounded in the actual enterprise environment.
-- Improved maintainability by treating billing automation as a **data\-processing and rules problem rather than a collection of hard\-coded manual steps**, allowing retrieval, mapping, transformation, and reporting logic to evolve independently.
-- Created a technical foundation for **repeatable billing\-cycle execution**, where the same rules and mappings can be applied consistently across successive cycles instead of manually rebuilding the analysis each time.
-- The resulting architecture provides a pathway for measuring future business impact through **manual hours saved per billing cycle, number of RTC work items processed automatically, mapping accuracy, exception rate, and reduction in manual corrections** once production usage data becomes available.
+↓
 
-### RTC/EWM Workflow Monitoring & Intelligent Automation — Additional Impact & Outcomes
+Integration Workflow / State Machine
 
-- Conducted a **technical feasibility study before implementation**, evaluating multiple integration approaches including Python, RTC Reportable REST APIs, OSLC, Power Automate, and Microsoft Teams Workflows, helping avoid premature commitment to an architecture before authentication, API, deployment, and data\-access constraints were understood.
-- Designed a modular monitoring solution separating the **RTC client, rule\-processing engine, working\-time calculation, persistent state/deduplication, scheduling, and Microsoft Teams notification layers**, reducing coupling between business rules and external systems.
-- Extended the monitoring logic beyond simple elapsed\-time alerts by accounting for **working hours, workflow\-state transitions, reopened work items, configurable thresholds, scheduling, and duplicate\-notification prevention**, addressing operational edge cases that could otherwise create inaccurate or repeated alerts.
-- Introduced **SQLite\-based state tracking and deduplication** to make monitoring state persistent between executions and prevent the system from repeatedly notifying users about the same condition.
-- Designed thresholds and business rules to be **configuration\-driven rather than embedded directly in implementation logic**, allowing monitoring behavior to be changed without significant code modifications.
-- Identified production\-critical dependencies including **RTC authentication, API/schema discovery, credential management, corporate network/proxy access, team filtering, persistent state, scheduling, and deployment**, providing a clearer implementation path and reducing downstream integration surprises.
-- Designed Microsoft Teams notifications as a **separate delivery layer using Workflows/Adaptive Cards**, creating the possibility of reusing the underlying RTC monitoring and rule engine with different notification channels in the future.
-- Established measurable operational metrics that can be collected after deployment, including **number of monitored work items, threshold violations detected, duplicate alerts suppressed, average detection latency, and manual monitoring effort avoided**.
+↓
 
-### Overall Automation & AI Engineering Impact
+Tool & Service Layer
 
-- Demonstrated an ability to work across the **full automation solution lifecycle: understanding an existing manual process → gathering and decomposing requirements → evaluating feasibility → designing architecture and data flow → implementing technical components → testing integration behavior → planning AI\-assisted extensions**.
-- Applied **AI selectively rather than treating it as a replacement for deterministic automation**, using conventional Python/Git/API automation for predictable operations while positioning AI for context\-heavy activities such as conflict analysis, resolution assistance, and code review.
-- Designed automation systems with emphasis on **human\-in\-the\-loop governance, modularity, auditability, error handling, configuration\-driven behavior, and controlled execution**, particularly important for software\-integration workflows where incorrect automated changes can affect multiple repositories and downstream components.
-- Built practical experience combining **Python, Git/Gerrit, RTC/EWM, REST/OSLC APIs, backend service architecture, VS Code extension concepts, SQLite, Microsoft Teams Workflows, Power Automate, CI/CD, testing, and AI\-assisted engineering workflows** to address real engineering\-process automation problems.
-- Developed experience working not only at the implementation level but also at the **system\-design and requirements level**, converting loosely defined engineering pain points into technical architectures, modules, interfaces, phased implementation plans, validation strategies, and measurable deliverables.
+Gerrit/Patch discovery
+Repository analysis
+Branch comparison
+Dependency analysis
+Workspace management
+Cherry-pick engine
+Conflict detector
+Context builder
+Validation
 
+↓
+
+Decision
+
+Deterministic path
+
+Git/Python operation succeeds
+ → validate
+ → report result
+
+Agentic path
+
+Conflict/complex condition detected
+ → collect targeted context
+ → AI reasoning / Copilot-assisted analysis
+ → developer reviews proposed resolution
+ → approved modification
+ → re-validation
+
+Escalation path
+
+Insufficient context / complex conflict / uncertain result
+ → stop autonomous workflow
+ → developer intervention
+
+That separation is probably the most important architectural decision you made.
+
+3. Orchestration layer
+
+Rather than having the VS Code extension independently invoke Git commands, repository analysis, AI, etc., you moved the intelligence into a central backend orchestration layer.
+
+Conceptually:
+
+Request
+
+→ Orchestrator
+ → determine current workflow state
+ → invoke appropriate tool/service
+ → inspect result
+ → determine next step
+ → update state/context
+ → continue / invoke AI / require human intervention / terminate.
+
+So the orchestrator was responsible for questions such as:
+
+What stage of integration are we currently in?
+Which repository does this patch belong to?
+What source/target branches are involved?
+Are dependent commits missing?
+Can the cherry-pick be performed normally?
+Has a conflict occurred?
+Is AI reasoning actually necessary?
+What context should be supplied to AI?
+Does the result require developer approval?
+What validation must run afterward?
+Can execution continue or should it stop?
+
+This is what makes the design meaningfully agentic/orchestrated, rather than simply adding an LLM call to an automation script.
+
+4. Key design decision: deterministic first, AI when necessary
+
+One of your strongest technical decisions was:
+
+Do not use an LLM for something that Git or deterministic Python logic can answer reliably.
+
+For example:
+
+Deterministic
+
+Python/Git handles:
+
+repository detection
+commit lookup
+branch comparison
+workspace creation
+branch checkout
+missing commit identification
+cherry-pick execution
+conflict detection
+repository status
+file identification
+validation commands
+AI reasoning
+
+The LLM/Copilot layer is useful for:
+
+understanding why conflicting changes differ
+analyzing intent across conflicting implementations
+reasoning about surrounding code
+suggesting conflict-resolution strategies
+assisting developers with difficult merge conflicts
+reviewing an integration result for contextual problems
+
+This has several benefits:
+
+Lower model usage + smaller context + greater determinism + easier debugging + lower hallucination risk.
+
+It is a strong AI-system design decision because you weren't trying to make the entire workflow “AI-powered.”
+
+You were determining where AI actually adds value.
+
+5. Context engineering
+
+Another technically important part of your implementation was controlling what information was sent to the AI.
+
+You explicitly moved away from the concept of:
+
+"Let Copilot search/analyze the repository."
+
+Instead, deterministic tooling first identifies the relevant area.
+
+For example:
+
+Integration fails
+
+→ Git detects conflicting files
+
+→ backend identifies:
+
+source commit
+target branch
+conflicting files
+Git conflict markers
+relevant diff
+surrounding implementation
+commit metadata
+
+→ context builder produces a focused problem description
+
+→ AI receives only the relevant context
+
+rather than an entire repository.
+
+This makes your work relevant to context engineering, not merely prompt engineering.
+
+The principle becomes:
+
+Use deterministic retrieval to reduce the AI reasoning space before invoking the model.
+
+That reduces tokens/context size and makes the AI's task far more constrained.
+
+6. Human-in-the-loop architecture
+
+You also made a deliberate design decision that Copilot would not autonomously resolve and commit merge conflicts.
+
+Instead:
+
+Conflict detected
+
+→ backend gathers evidence/context
+
+→ Copilot Chat assists with reasoning
+
+→ developer reviews proposed change
+
+→ developer accepts/modifies/rejects
+
+→ automation resumes
+
+→ validation executes
+
+This matters because integration conflicts can reflect:
+
+architectural changes
+changed interfaces
+modified APIs
+different branch evolution
+dependency changes
+safety-relevant behavior
+
+A syntactically correct resolution can still be semantically wrong.
+
+Therefore your agentic model was fundamentally:
+
+AI recommends → human decides → deterministic tools validate.
+
+That's a strong engineering story.
+
+7. Thin frontend / intelligent backend
+
+Another architectural decision was keeping the TypeScript VS Code extension thin.
+
+The extension should largely handle:
+
+workflow initiation
+user input
+progress/status
+displaying analysis
+showing conflicts
+developer interaction
+
+while the Python backend owns:
+
+Git/Gerrit operations
+workflow state
+integration logic
+context preparation
+validation
+orchestration
+
+So instead of:
+
+VS Code extension = entire application
+
+you designed:
+
+VS Code UX
+
+↕ REST/API contract
+
+Python orchestration platform
+
+↕
+
+Git/Gerrit + Integration services + AI
+
+That separation allows the backend to evolve independently of the UI and keeps integration logic testable outside VS Code.
+
+8. Agent/tool specialization
+
+The architecture also naturally decomposed the integration problem into specialized capabilities instead of one huge AI agent.
+
+Conceptually these capabilities were:
+
+Repository / Patch Analysis
+
+Determines repositories, commits, branches and patch relationships.
+
+Dependency Analysis
+
+Determines prerequisite commits or missing dependencies.
+
+Integration / Cherry-pick
+
+Executes controlled Git operations.
+
+Conflict Analysis
+
+Collects and structures conflict information.
+
+AI reasoning
+
+Analyzes cases where deterministic logic is insufficient.
+
+Validation
+
+Checks whether the resulting integration is viable.
+
+Orchestrator
+
+Coordinates all of the above.
+
+That is a more scalable architecture than a single agent receiving:
+
+“Integrate this patch.”
+
+The orchestration layer controls which capability gets invoked and when.
+
+9. Optimization philosophy
+
+This is worth explicitly mentioning in interviews because it's different from ordinary AI integration.
+
+Your optimization happened at workflow level, not just prompt level.
+
+You were optimizing:
+
+1. Tool routing
+
+Use Git/Python when the answer is deterministic.
+
+2. AI invocation
+
+Call AI only for reasoning-heavy scenarios.
+
+3. Context
+
+Pass only relevant files/diffs/commits.
+
+4. Human involvement
+
+Escalate consequential decisions instead of blindly automating them.
+
+5. Modularity
+
+Keep agents/services individually replaceable.
+
+6. Failure handling
+
+Treat errors and conflicts as workflow states rather than uncontrolled exceptions.
+
+This turns the project into an AI systems engineering problem, not just an LLM integration problem.
 <!--
